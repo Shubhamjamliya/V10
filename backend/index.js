@@ -75,6 +75,9 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // Routes
+// Server-to-server file uploads (protected by UPLOAD_KEY)
+app.use('/api/internal/uploads', require('./routes/internalUploadRoutes'));
+
 // Admin Routes
 app.use('/api/admin/auth', require('./routes/admin/authRoutes'));
 app.use('/api/admin/dashboard', require('./routes/admin/dashboardRoutes'));
@@ -123,7 +126,8 @@ app.get('/api/status', (req, res) => {
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
-    const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+    const statusCode = err.status
+        || (err.name === 'MulterError' ? 400 : res.statusCode === 200 ? 500 : res.statusCode);
     res.status(statusCode);
     res.json({
         message: err.message,

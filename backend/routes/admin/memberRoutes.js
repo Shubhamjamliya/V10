@@ -71,7 +71,7 @@ router.route('/:id')
 router.get('/:id/subscriptions', getMemberSubscriptions);
 
 // Document routes - must be imported first
-const { uploadDocument } = require('../../config/cloudinaryDocuments');
+const { uploadDocument } = require('../../config/uploadStorage');
 const {
     uploadMemberDocument,
     deleteMemberDocument,

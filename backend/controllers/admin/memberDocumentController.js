@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 const Member = require('../../models/Member');
 const { cloudinary } = require('../../config/cloudinaryDocuments');
+const { removeStored } = require('../../config/uploadStorage');
 
 // @desc    Upload member documents
 // @route   POST /api/admin/members/:id/documents
@@ -67,12 +68,16 @@ const deleteMemberDocument = asyncHandler(async (req, res) => {
         throw new Error('Document not found');
     }
 
-    // Delete from Cloudinary
+    // Delete the file: new uploads are on our server, older ones on Cloudinary
     if (document.publicId) {
         try {
-            await cloudinary.uploader.destroy(document.publicId, { resource_type: 'auto' });
+            if (document.publicId.startsWith('local:')) {
+                await removeStored(document.publicId);
+            } else {
+                await cloudinary.uploader.destroy(document.publicId, { resource_type: 'auto' });
+            }
         } catch (error) {
-            console.error('Error deleting from Cloudinary:', error);
+            console.error('Error deleting document file:', error);
         }
     }
 

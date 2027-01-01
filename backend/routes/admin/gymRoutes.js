@@ -1,8 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
-const { storage } = require('../../config/cloudinary');
-const upload = multer({ storage });
+const upload = require('../../middlewares/uploadMiddleware');
 const { getGymDetails, updateGymDetails, getGymQRCode, regenerateGymQRCode } = require('../../controllers/admin/gymController');
 const { protect, userProtect } = require('../../middlewares/authMiddleware');
 
